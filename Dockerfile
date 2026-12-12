@@ -26,12 +26,10 @@
 # =====================================================================
 
 # ---- which service to build; overridden by the caller ----
+# NOTE: only ARG may precede the first FROM; ENV/RUN need a build stage
+# (BuildKit: "no build stage in current context"), so the fail-fast
+# checks live in Stage 1 below instead.
 ARG SERVICE
-ENV SERVICE=${SERVICE}
-
-# ---- fail fast and early on a missing arg ----
-RUN test -n "$SERVICE" || (echo "ERROR: build with --build-arg SERVICE=<name>" && exit 1)
-RUN test -f "$SERVICE/pom.xml" || (echo "ERROR: no pom.xml under $SERVICE/" && exit 1)
 
 
 # =====================================================================
@@ -40,6 +38,9 @@ RUN test -f "$SERVICE/pom.xml" || (echo "ERROR: no pom.xml under $SERVICE/" && e
 FROM maven:3.9-eclipse-temurin-21 AS build
 
 ARG SERVICE
+ENV SERVICE=${SERVICE}
+# ---- fail fast and early on a missing arg ----
+RUN test -n "$SERVICE" || (echo "ERROR: build with --build-arg SERVICE=<name>" && exit 1)
 WORKDIR /build
 
 # Dependency layer first. This is the single biggest build-time win in a
