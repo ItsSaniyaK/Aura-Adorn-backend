@@ -66,17 +66,11 @@ services:
       - key: SERVICE
         value: user-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: earrings-db
-          property: connectionString
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: earrings-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: earrings-db
-          property: password
+        sync: false
       # --- shared secrets, identical across all six services ---
       - key: JWT_SECRET
         sync: false
@@ -104,17 +98,11 @@ services:
       - key: SERVICE
         value: auth-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: earrings-db
-          property: connectionString
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: earrings-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: earrings-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         sync: false
       - key: CORS_ALLOWED_ORIGINS
@@ -154,17 +142,11 @@ services:
       - key: SERVICE
         value: product-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: earrings-db
-          property: connectionString
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: earrings-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: earrings-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         sync: false
       - key: CORS_ALLOWED_ORIGINS
@@ -189,17 +171,11 @@ services:
       - key: SERVICE
         value: cart-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: earrings-db
-          property: connectionString
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: earrings-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: earrings-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         sync: false
       - key: CORS_ALLOWED_ORIGINS
@@ -232,17 +208,11 @@ services:
       - key: SERVICE
         value: order-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: earrings-db
-          property: connectionString
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: earrings-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: earrings-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         sync: false
       - key: CORS_ALLOWED_ORIGINS
@@ -280,17 +250,11 @@ services:
       - key: SERVICE
         value: payment-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: earrings-db
-          property: connectionString
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: earrings-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: earrings-db
-          property: password
+        sync: false
       - key: JWT_SECRET
         sync: false
       - key: CORS_ALLOWED_ORIGINS
