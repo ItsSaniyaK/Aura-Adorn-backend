@@ -57,15 +57,14 @@ services:
   - type: web
     name: user-service
     runtime: docker
-    dockerfile: ./Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    args:
-      - key: SERVICE
-        value: user-service
     plan: starter
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
+      - key: SERVICE
+        value: user-service
       - key: DATABASE_URL
         fromDatabase:
           name: earrings-db
@@ -96,15 +95,14 @@ services:
   - type: web
     name: auth-service
     runtime: docker
-    dockerfile: ./Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    args:
-      - key: SERVICE
-        value: auth-service
     plan: starter
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
+      - key: SERVICE
+        value: auth-service
       - key: DATABASE_URL
         fromDatabase:
           name: earrings-db
@@ -147,15 +145,14 @@ services:
   - type: web
     name: product-service
     runtime: docker
-    dockerfile: ./Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    args:
-      - key: SERVICE
-        value: product-service
     plan: starter
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
+      - key: SERVICE
+        value: product-service
       - key: DATABASE_URL
         fromDatabase:
           name: earrings-db
@@ -183,15 +180,14 @@ services:
   - type: web
     name: cart-service
     runtime: docker
-    dockerfile: ./Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    args:
-      - key: SERVICE
-        value: cart-service
     plan: starter
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
+      - key: SERVICE
+        value: cart-service
       - key: DATABASE_URL
         fromDatabase:
           name: earrings-db
@@ -227,15 +223,14 @@ services:
   - type: web
     name: order-service
     runtime: docker
-    dockerfile: ./Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    args:
-      - key: SERVICE
-        value: order-service
     plan: starter
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
+      - key: SERVICE
+        value: order-service
       - key: DATABASE_URL
         fromDatabase:
           name: earrings-db
@@ -276,15 +271,14 @@ services:
   - type: web
     name: payment-service
     runtime: docker
-    dockerfile: ./Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    args:
-      - key: SERVICE
-        value: payment-service
     plan: starter
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
+      - key: SERVICE
+        value: payment-service
       - key: DATABASE_URL
         fromDatabase:
           name: earrings-db
