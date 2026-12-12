@@ -55,6 +55,14 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+    private static CookieCsrfTokenRepository csrfTokenRepository() {
+        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        // Cross-site deployment (Vercel -> Render): without SameSite=None the
+        // browser withholds the XSRF-TOKEN cookie on POSTs and every write 403s.
+        repository.setCookieCustomizer(cookie -> cookie.path("/").sameSite("None").secure(true));
+        return repository;
+    }
+
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final InternalServiceToken internalServiceToken;
@@ -80,7 +88,7 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf
-                    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                    .csrfTokenRepository(csrfTokenRepository())
                     .csrfTokenRequestHandler(csrfRequestHandler)
                     .ignoringRequestMatchers(
                             new BearerHeaderMatcher(),
