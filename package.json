@@ -1,0 +1,11 @@
+{
+  "name": "aura-adorn-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File scripts/start-all.ps1",
+    "dev": "powershell -ExecutionPolicy Bypass -File scripts/start-all.ps1",
+    "frontend": "npm --prefix frontend run dev",
+    "stop": "powershell -ExecutionPolicy Bypass -File scripts/stop-all.ps1"
+  }
+}

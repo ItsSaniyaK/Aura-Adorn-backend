@@ -1,0 +1,338 @@
+# =====================================================================
+#  render.yaml -- one-command deploy of all six Spring Boot services
+# =====================================================================
+#  WHAT THIS DOES
+#  Render reads this file from the repository root and creates the six web
+#  services, their environment variables, their health checks and the
+#  PostgreSQL/MySQL-free shared database config for you.
+#
+#  HOW TO USE IT
+#  1. Push this repository to GitHub or GitLab.
+#  2. Render Dashboard -> New -> Blueprint.
+#  3. Pick the repository. Render reads this file.
+#  4. Fill in the SYNC_ME values. The important ones are SYNC_ME_1, _2
+#     and _3 -- the two secrets. If you skip them the deploy will start
+#     and then every authenticated request will 401.
+#  5. Deploy. Watch the logs of auth-service first.
+#
+#  ---------------------------------------------------------------------
+#  THE THING THAT WILL BITE YOU: COOKIES
+#  ---------------------------------------------------------------------
+#  auth-service sets the login cookie on ITS OWN host
+#  (auth-service-xxxx.onrender.com). Browsers only send a host-only cookie
+#  to the host that set it, so on six separate onrender.com hosts the
+#  frontend at your-app.vercel.app can log in -- but cart-service, order-
+#  service and payment-service will never receive the cookie, and every
+#  one of their authenticated calls will return 401.
+#
+#  Two ways out, in order of preference:
+#
+#  A) Put the six services behind ONE custom domain with path routing,
+#     e.g. https://api.yourshop.com/user/... , /cart/... , /order/...
+#     They then share a host, the host-only cookie reaches all of them, and
+#     everything below works unchanged. This is the clean answer.
+#
+#  B) Serve the frontend from the same parent domain as the API, so the
+#     cookie can be set on a shared Domain. Requires a domain you control
+#     with a wildcard DNS record; you cannot set Domain=.onrender.com
+#     because onrender.com is a public suffix.
+#
+#  Either way, COOKIE_DOMAIN below must match. Left empty it is a host-only
+#  cookie, which is correct for setup A.
+#
+#  The CSRF side of the same problem is already handled in code: every
+#  service exposes GET /api/csrf and the frontend falls back to it when the
+#  XSRF-TOKEN cookie is not readable from the page's own origin.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+#  Values you must replace before deploying. Render treats any
+#  sync: false value as "I will fill this in myself".
+# ---------------------------------------------------------------------
+services:
+
+  # =================================================================
+  #  1. user-service -- port 8081
+  # =================================================================
+  - type: web
+    name: user-service
+    runtime: docker
+    dockerfile: ./Dockerfile
+    dockerContext: .
+    args:
+      - key: SERVICE
+        value: user-service
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: earrings-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: earrings-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: earrings-db
+          property: password
+      # --- shared secrets, identical across all six services ---
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JPA_DDL_AUTO
+        value: validate
+      - key: BCRYPT_STRENGTH
+        value: "10"
+
+  # =================================================================
+  #  2. auth-service -- port 8082  (issues the tokens)
+  # =================================================================
+  - type: web
+    name: auth-service
+    runtime: docker
+    dockerfile: ./Dockerfile
+    dockerContext: .
+    args:
+      - key: SERVICE
+        value: auth-service
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: earrings-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: earrings-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: earrings-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # Production cookies: cross-site, so Secure + SameSite=None together.
+      # SameSite=None without Secure is ignored by browsers, which shows up
+      # as every request arriving anonymous and every protected call 401ing.
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: None
+      - key: COOKIE_PATH
+        value: /
+      # Empty = host-only. Correct for the single-domain setup described
+      # above. Set to .yourdomain.com only for the shared-parent option.
+      - key: COOKIE_DOMAIN
+        value: ""
+      - key: JWT_EXPIRATION_MINUTES
+        value: "1440"
+      - key: JWT_VALIDATE_SESSION
+        value: "true"
+      - key: JPA_DDL_AUTO
+        value: validate
+
+  # =================================================================
+  #  3. product-service -- port 8083
+  # =================================================================
+  - type: web
+    name: product-service
+    runtime: docker
+    dockerfile: ./Dockerfile
+    dockerContext: .
+    args:
+      - key: SERVICE
+        value: product-service
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: earrings-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: earrings-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: earrings-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JPA_DDL_AUTO
+        value: validate
+      - key: PRODUCT_MAX_IMAGES
+        value: "6"
+
+  # =================================================================
+  #  4. cart-service -- port 8084
+  # =================================================================
+  - type: web
+    name: cart-service
+    runtime: docker
+    dockerfile: ./Dockerfile
+    dockerContext: .
+    args:
+      - key: SERVICE
+        value: cart-service
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: earrings-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: earrings-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: earrings-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      # Shared with order-service. If these two disagree the customer is
+      # quoted one total in the cart and charged another.
+      - key: CART_SHIPPING_FLAT
+        value: "79.00"
+      - key: CART_FREE_SHIPPING_THRESHOLD
+        value: "999.00"
+      - key: CART_MAX_QUANTITY
+        value: "10"
+      - key: JPA_DDL_AUTO
+        value: validate
+
+  # =================================================================
+  #  5. order-service -- port 8086
+  # =================================================================
+  - type: web
+    name: order-service
+    runtime: docker
+    dockerfile: ./Dockerfile
+    dockerContext: .
+    args:
+      - key: SERVICE
+        value: order-service
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: earrings-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: earrings-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: earrings-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      # cart-service's public URL. Render substitutes the real one at
+      # deploy time; the literal value is only a local-development default.
+      - key: CART_SERVICE_URL
+        fromService:
+          type: web
+          name: cart-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CART_SHIPPING_FLAT
+        value: "79.00"
+      - key: CART_FREE_SHIPPING_THRESHOLD
+        value: "999.00"
+      - key: ORDER_MAX_ITEMS
+        value: "50"
+      - key: JPA_DDL_AUTO
+        value: validate
+
+  # =================================================================
+  #  6. payment-service -- port 8085
+  # =================================================================
+  - type: web
+    name: payment-service
+    runtime: docker
+    dockerfile: ./Dockerfile
+    dockerContext: .
+    args:
+      - key: SERVICE
+        value: payment-service
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: earrings-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: earrings-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: earrings-db
+          property: password
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      # --- Razorpay. Start in TEST mode. ---
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_BRAND_NAME
+        value: Aurum Earrings
+      - key: ORDER_SERVICE_URL
+        fromService:
+          type: web
+          name: order-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: PAYMENT_CURRENCY
+        value: INR
+      - key: PAYMENT_MIN_AMOUNT
+        value: "1.00"
+      - key: JPA_DDL_AUTO
+        value: validate
+
+# ---------------------------------------------------------------------
+#  The shared database
+# ---------------------------------------------------------------------
+#  Render does not host MySQL, so use Aiven (as this project does) and set
+#  DATABASE_URL / DATABASE_USERNAME / DATABASE_PASSWORD on each service by
+#  hand, or point the fromDatabase blocks above at a database you control.
+#
+#  Aiven free tier is enough for this. Create the service, use the MySQL
+#  connection string it gives you, then apply docs/schema.sql once:
+#      mysql --host=HOST --port=3306 --user=USER -p < database_name < docs/schema.sql
+#
+#  Set JPA_DDL_AUTO=validate above so a schema drift fails the deploy
+#  instead of silently rewriting tables in production.
+# ---------------------------------------------------------------------

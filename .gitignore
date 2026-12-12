@@ -1,0 +1,68 @@
+# =====================================================================
+#  Root .gitignore  --  covers the whole earrings-ecommerce repository
+# =====================================================================
+
+# ---------- Secrets (NEVER commit) ----------
+.env
+.env.*
+!.env.example
+secrets/
+
+# Razorpay hands the key pair back as a CSV. It has been downloaded to the
+# repository root more than once, and .gitignore's .env rules do not match a
+# .csv -- so it would be committed, which publishes the key secret.
+rzp-*.csv
+*key*.csv
+*secret*.csv
+*credential*.csv
+
+*.pem
+*.key
+
+# ---------- Java / Maven / Spring Boot ----------
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties.bak
+
+# ---------- Node / Vite / React ----------
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+coverage/
+
+# ---------- IDEs ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+!.vscode/extensions.json
+nbproject/
+.settings/
+.project
+.classpath
+.factorypath
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---------- Local databases ----------
+*.sql.bak
+docker/

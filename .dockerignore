@@ -1,0 +1,80 @@
+# =====================================================================
+#  .dockerignore -- what does NOT go into the build context
+# =====================================================================
+#  This matters more than it looks. The build context is every file the
+#  Docker daemon uploads before it reads the Dockerfile. Without this file
+#  a local `node_modules/` (tens of thousands of files) is uploaded on
+#  every single build, which is the difference between a 20-second and a
+#  5-minute build.
+# =====================================================================
+
+# ---------- Node ----------
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+.eslintcache
+
+# ---------- Java / Maven ----------
+target/
+*.jar
+*.war
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties.bak
+
+# ---------- Secrets ----------
+# The image is built from the ARG-selected service directory only, so a
+# .env could never be copied in by accident -- but excluding it here means
+# it is impossible even if someone later changes the COPY paths.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ---------- VCS ----------
+.git/
+.gitignore
+.github/
+.gitattributes
+
+# ---------- Docs and deployment config ----------
+# None of this affects the jar.
+*.md
+docs/
+render.yaml
+vercel.json
+LICENSE
+
+# ---------- IDEs ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+nbproject/
+.settings/
+.project
+.classpath
+.factorypath
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---------- Docker ----------
+Dockerfile
+.dockerignore
